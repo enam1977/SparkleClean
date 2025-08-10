@@ -35,13 +35,28 @@ export default function JoinWithUsPage() {
     address: "",
     city: "",
     zipCode: "",
-    position: "",
-    experience: "",
-    availability: [],
+    position: "", // This field is not used in the form, consider removing or adding to form
+    experience: "", // This field is not used in the form, consider removing or adding to form
+    availability: [] as string[], // This field is not used in the form, consider removing or adding to form
     transportation: "",
     backgroundCheck: false,
     references: "",
     additionalInfo: "",
+    // New fields
+    professionalExperience: [] as string[],
+    yearsOfExperience: "",
+    hoursPerWeek: [] as string[],
+    currentlyEmployed: "",
+    independentContractor: "",
+    payingCustomers: "",
+    currentCustomers: [] as string[],
+    professionalExperienceDetails: "",
+    cleaningPartner: "",
+    hasItems: [] as string[],
+    businessInsurance: "",
+    legallyAbleToWork: "",
+    howDidYouHear: "",
+    kitchenCleaningPlan: "",
   })
 
   const positions = [
@@ -110,10 +125,42 @@ export default function JoinWithUsPage() {
     }))
   }
 
+  // NOTE: This function `handleAvailabilityChange` is in the code but not used in the form.
+  // Consider adding an "Availability" section to your form or removing this function if not needed.
   const handleAvailabilityChange = (day: string, checked: boolean) => {
     setFormData((prev) => ({
       ...prev,
       availability: checked ? [...prev.availability, day] : prev.availability.filter((d) => d !== day),
+    }))
+  }
+
+  const handleProfessionalExperienceChange = (value: string, checked: boolean) => {
+    setFormData((prev) => ({
+      ...prev,
+      professionalExperience: checked
+        ? [...prev.professionalExperience, value]
+        : prev.professionalExperience.filter((exp) => exp !== value),
+    }))
+  }
+
+  const handleHoursPerWeekChange = (value: string, checked: boolean) => {
+    setFormData((prev) => ({
+      ...prev,
+      hoursPerWeek: checked ? [...prev.hoursPerWeek, value] : prev.hoursPerWeek.filter((hours) => hours !== value),
+    }))
+  }
+
+  const handleCurrentCustomersChange = (value: string, checked: boolean) => {
+    setFormData((prev) => ({
+      ...prev,
+      currentCustomers: checked ? [...prev.currentCustomers, value] : prev.currentCustomers.filter((c) => c !== value),
+    }))
+  }
+
+  const handleHasItemsChange = (value: string, checked: boolean) => {
+    setFormData((prev) => ({
+      ...prev,
+      hasItems: checked ? [...prev.hasItems, value] : prev.hasItems.filter((item) => item !== value),
     }))
   }
 
@@ -352,61 +399,455 @@ export default function JoinWithUsPage() {
 
                   <Separator />
 
-                  {/* Position Information */}
+                  {/* Professional Experience */}
                   <div>
-                    <h3 className="text-lg font-semibold text-gray-800 mb-4">Position Information</h3>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <h3 className="text-lg font-semibold text-gray-800 mb-4">Professional Experience</h3>
+
+                    <div className="space-y-4">
                       <div>
-                        <Label htmlFor="position">Preferred Position *</Label>
-                        <Select onValueChange={(value) => handleInputChange("position", value)}>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select a position" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="residential">Residential Cleaner</SelectItem>
-                            <SelectItem value="commercial">Commercial Cleaner</SelectItem>
-                            <SelectItem value="team-leader">Team Leader</SelectItem>
-                            <SelectItem value="specialized">Specialized Cleaner</SelectItem>
-                          </SelectContent>
-                        </Select>
+                        <Label className="text-base font-medium">
+                          Do you have professional paid cleaning experience?
+                        </Label>
+                        <div className="mt-2 space-y-2">
+                          {[
+                            { value: "company", label: "Yes, I've worked for a company" },
+                            { value: "own-customers", label: "Yes, I have my own customers" },
+                            { value: "both", label: "Yes, I've cleaned for both my own customers and with a company" },
+                            { value: "none", label: "No, I do not have any professional cleaning experience" },
+                          ].map((option) => (
+                            <div key={option.value} className="flex items-center space-x-2">
+                              <Checkbox
+                                id={`prof-exp-${option.value}`}
+                                checked={formData.professionalExperience.includes(option.value)}
+                                onCheckedChange={(checked) =>
+                                  handleProfessionalExperienceChange(option.value, checked as boolean)
+                                }
+                              />
+                              <Label htmlFor={`prof-exp-${option.value}`} className="text-sm font-normal">
+                                {option.label}
+                              </Label>
+                            </div>
+                          ))}
+                        </div>
                       </div>
+
                       <div>
-                        <Label htmlFor="experience">Years of Cleaning Experience</Label>
-                        <Select onValueChange={(value) => handleInputChange("experience", value)}>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select experience level" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="none">No experience</SelectItem>
-                            <SelectItem value="less-than-1">Less than 1 year</SelectItem>
-                            <SelectItem value="1-2">1-2 years</SelectItem>
-                            <SelectItem value="3-5">3-5 years</SelectItem>
-                            <SelectItem value="5-plus">5+ years</SelectItem>
-                          </SelectContent>
-                        </Select>
+                        <Label className="text-base font-medium">
+                          How many years of paid experience do you have? *
+                        </Label>
+                        <div className="mt-2 space-y-2">
+                          {[
+                            { value: "0-1", label: "0 up to 1 year" },
+                            { value: "1-3", label: "1-3 years" },
+                            { value: "3-5", label: "3-5 years" },
+                            { value: "5+", label: "5+ years" },
+                            { value: "10+", label: "10+ years" },
+                          ].map((option) => (
+                            <div key={option.value} className="flex items-center space-x-2">
+                              <input
+                                type="radio"
+                                id={`years-exp-${option.value}`}
+                                name="yearsOfExperience"
+                                value={option.value}
+                                checked={formData.yearsOfExperience === option.value}
+                                onChange={(e) => handleInputChange("yearsOfExperience", e.target.value)}
+                                className="h-4 w-4 text-cyan-600 focus:ring-cyan-500 border-gray-300"
+                              />
+                              <Label htmlFor={`years-exp-${option.value}`} className="text-sm font-normal">
+                                {option.label}
+                              </Label>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div>
+                        <Label className="text-base font-medium">How many hours per week are you able to work? *</Label>
+                        <div className="mt-2 space-y-2">
+                          {[
+                            { value: "5-10", label: "5-10 hours" },
+                            { value: "10-20", label: "10-20 hours" },
+                            { value: "20-30", label: "20-30 hours" },
+                            { value: "30-40", label: "30-40 hours" },
+                          ].map((option) => (
+                            <div key={option.value} className="flex items-center space-x-2">
+                              <Checkbox
+                                id={`hours-${option.value}`}
+                                checked={formData.hoursPerWeek.includes(option.value)}
+                                onCheckedChange={(checked) =>
+                                  handleHoursPerWeekChange(option.value, checked as boolean)
+                                }
+                              />
+                              <Label htmlFor={`hours-${option.value}`} className="text-sm font-normal">
+                                {option.label}
+                              </Label>
+                            </div>
+                          ))}
+                        </div>
                       </div>
                     </div>
                   </div>
 
                   <Separator />
 
-                  {/* Availability */}
+                  {/* Current Employment Status */}
                   <div>
-                    <h3 className="text-lg font-semibold text-gray-800 mb-4">Availability</h3>
-                    <p className="text-sm text-gray-600 mb-4">Select all days you are available to work:</p>
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                      {["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"].map((day) => (
-                        <div key={day} className="flex items-center space-x-2">
-                          <Checkbox
-                            id={day}
-                            checked={formData.availability.includes(day)}
-                            onCheckedChange={(checked) => handleAvailabilityChange(day, checked)}
-                          />
-                          <Label htmlFor={day} className="text-sm">
-                            {day}
-                          </Label>
+                    <h3 className="text-lg font-semibold text-gray-800 mb-4">Current Employment Status</h3>
+
+                    <div className="space-y-4">
+                      <div>
+                        <Label className="text-base font-medium">
+                          Are you currently employed by a cleaning company as a maid or cleaner? *
+                        </Label>
+                        <div className="mt-2 space-y-2">
+                          <div className="flex items-center space-x-2">
+                            <input
+                              type="radio"
+                              id="currently-employed-yes"
+                              name="currentlyEmployed"
+                              value="yes"
+                              checked={formData.currentlyEmployed === "yes"}
+                              onChange={(e) => handleInputChange("currentlyEmployed", e.target.value)}
+                              className="h-4 w-4 text-cyan-600 focus:ring-cyan-500 border-gray-300"
+                            />
+                            <Label htmlFor="currently-employed-yes" className="text-sm font-normal">
+                              Yes
+                            </Label>
+                          </div>
+                          <div className="flex items-center space-x-2">
+                            <input
+                              type="radio"
+                              id="currently-employed-no"
+                              name="currentlyEmployed"
+                              value="no"
+                              checked={formData.currentlyEmployed === "no"}
+                              onChange={(e) => handleInputChange("currentlyEmployed", e.target.value)}
+                              className="h-4 w-4 text-cyan-600 focus:ring-cyan-500 border-gray-300"
+                            />
+                            <Label htmlFor="currently-employed-no" className="text-sm font-normal">
+                              No
+                            </Label>
+                          </div>
                         </div>
-                      ))}
+                      </div>
+
+                      <div>
+                        <Label className="text-base font-medium">
+                          Are you currently working as an independent contractor or subcontractor? *
+                        </Label>
+                        <div className="mt-2 space-y-2">
+                          <div className="flex items-center space-x-2">
+                            <input
+                              type="radio"
+                              id="independent-contractor-yes"
+                              name="independentContractor"
+                              value="yes"
+                              checked={formData.independentContractor === "yes"}
+                              onChange={(e) => handleInputChange("independentContractor", e.target.value)}
+                              className="h-4 w-4 text-cyan-600 focus:ring-cyan-500 border-gray-300"
+                            />
+                            <Label htmlFor="independent-contractor-yes" className="text-sm font-normal">
+                              Yes
+                            </Label>
+                          </div>
+                          <div className="flex items-center space-x-2">
+                            <input
+                              type="radio"
+                              id="independent-contractor-no"
+                              name="independentContractor"
+                              value="no"
+                              checked={formData.independentContractor === "no"}
+                              onChange={(e) => handleInputChange("independentContractor", e.target.value)}
+                              className="h-4 w-4 text-cyan-600 focus:ring-cyan-500 border-gray-300"
+                            />
+                            <Label htmlFor="independent-contractor-no" className="text-sm font-normal">
+                              No
+                            </Label>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div>
+                        <Label className="text-base font-medium">
+                          Do you currently have paying customers for house cleaning? *
+                        </Label>
+                        <div className="mt-2 space-y-2">
+                          <div className="flex items-center space-x-2">
+                            <input
+                              type="radio"
+                              id="paying-customers-yes"
+                              name="payingCustomers"
+                              value="yes"
+                              checked={formData.payingCustomers === "yes"}
+                              onChange={(e) => handleInputChange("payingCustomers", e.target.value)}
+                              className="h-4 w-4 text-cyan-600 focus:ring-cyan-500 border-gray-300"
+                            />
+                            <Label htmlFor="paying-customers-yes" className="text-sm font-normal">
+                              Yes
+                            </Label>
+                          </div>
+                          <div className="flex items-center space-x-2">
+                            <input
+                              type="radio"
+                              id="paying-customers-no"
+                              name="payingCustomers"
+                              value="no"
+                              checked={formData.payingCustomers === "no"}
+                              onChange={(e) => handleInputChange("payingCustomers", e.target.value)}
+                              className="h-4 w-4 text-cyan-600 focus:ring-cyan-500 border-gray-300"
+                            />
+                            <Label htmlFor="paying-customers-no" className="text-sm font-normal">
+                              No
+                            </Label>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <Separator />
+
+                  {/* Customer Information */}
+                  <div>
+                    <h3 className="text-lg font-semibold text-gray-800 mb-4">Customer Information</h3>
+
+                    <div className="space-y-4">
+                      <div>
+                        <Label className="text-base font-medium">How many customers do you currently have? *</Label>
+                        <div className="mt-2 space-y-2">
+                          {[
+                            { value: "0", label: "0" },
+                            { value: "1-5", label: "1-5" },
+                            { value: "5-10", label: "5-10" },
+                            { value: "10+", label: "10+" },
+                          ].map((option) => (
+                            <div key={option.value} className="flex items-center space-x-2">
+                              <Checkbox
+                                id={`customers-${option.value}`}
+                                checked={formData.currentCustomers.includes(option.value)}
+                                onCheckedChange={(checked) =>
+                                  handleCurrentCustomersChange(option.value, checked as boolean)
+                                }
+                              />
+                              <Label htmlFor={`customers-${option.value}`} className="text-sm font-normal">
+                                {option.label}
+                              </Label>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div>
+                        <Label htmlFor="professionalExperienceDetails" className="text-base font-medium">
+                          What experience do you have professionally cleaning? (Ex: I've work for Maid Company X from
+                          1/17 - 3/18 or I started my own cleaning company in 2005) *
+                        </Label>
+                        <Textarea
+                          id="professionalExperienceDetails"
+                          placeholder="What experience do you have professionally cleaning? (Ex: I've work for Maid Company X from 1/17 - 3/18 or I started my own cleaning company in 2005)"
+                          value={formData.professionalExperienceDetails}
+                          onChange={(e) => handleInputChange("professionalExperienceDetails", e.target.value)}
+                          rows={4}
+                          className="mt-2"
+                        />
+                      </div>
+
+                      <div>
+                        <Label className="text-base font-medium">Do you have a Cleaning partner? *</Label>
+                        <div className="mt-2 space-y-2">
+                          <div className="flex items-center space-x-2">
+                            <input
+                              type="radio"
+                              id="cleaning-partner-yes"
+                              name="cleaningPartner"
+                              value="yes"
+                              checked={formData.cleaningPartner === "yes"}
+                              onChange={(e) => handleInputChange("cleaningPartner", e.target.value)}
+                              className="h-4 w-4 text-cyan-600 focus:ring-cyan-500 border-gray-300"
+                            />
+                            <Label htmlFor="cleaning-partner-yes" className="text-sm font-normal">
+                              Yes
+                            </Label>
+                          </div>
+                          <div className="flex items-center space-x-2">
+                            <input
+                              type="radio"
+                              id="cleaning-partner-no"
+                              name="cleaningPartner"
+                              value="no"
+                              checked={formData.cleaningPartner === "no"}
+                              onChange={(e) => handleInputChange("cleaningPartner", e.target.value)}
+                              className="h-4 w-4 text-cyan-600 focus:ring-cyan-500 border-gray-300"
+                            />
+                            <Label htmlFor="cleaning-partner-no" className="text-sm font-normal">
+                              No
+                            </Label>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <Separator />
+
+                  {/* Resources and Requirements */}
+                  <div>
+                    <h3 className="text-lg font-semibold text-gray-800 mb-4">Resources and Requirements</h3>
+
+                    <div className="space-y-4">
+                      <div>
+                        <Label className="text-base font-medium">
+                          Which of the following do you have? Check all that apply. *
+                        </Label>
+                        <div className="mt-2 space-y-2">
+                          {[
+                            { value: "smartphone", label: "Smart Phone" },
+                            { value: "car", label: "Car" },
+                            { value: "drivers-license", label: "Valid Driver's License" },
+                            { value: "bank-account", label: "Bank Account" },
+                            { value: "cleaning-supplies", label: "Cleaning Supplies" },
+                          ].map((option) => (
+                            <div key={option.value} className="flex items-center space-x-2">
+                              <Checkbox
+                                id={`has-${option.value}`}
+                                checked={formData.hasItems.includes(option.value)}
+                                onCheckedChange={(checked) => handleHasItemsChange(option.value, checked as boolean)}
+                              />
+                              <Label htmlFor={`has-${option.value}`} className="text-sm font-normal">
+                                {option.label}
+                              </Label>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div>
+                        <Label className="text-base font-medium">
+                          Do you have Business General Liability Insurance? *
+                        </Label>
+                        <div className="mt-2 space-y-2">
+                          <div className="flex items-center space-x-2">
+                            <input
+                              type="radio"
+                              id="business-insurance-yes"
+                              name="businessInsurance"
+                              value="yes"
+                              checked={formData.businessInsurance === "yes"}
+                              onChange={(e) => handleInputChange("businessInsurance", e.target.value)}
+                              className="h-4 w-4 text-cyan-600 focus:ring-cyan-500 border-gray-300"
+                            />
+                            <Label htmlFor="business-insurance-yes" className="text-sm font-normal">
+                              Yes
+                            </Label>
+                          </div>
+                          <div className="flex items-center space-x-2">
+                            <input
+                              type="radio"
+                              id="business-insurance-no"
+                              name="businessInsurance"
+                              value="no"
+                              checked={formData.businessInsurance === "no"}
+                              onChange={(e) => handleInputChange("businessInsurance", e.target.value)}
+                              className="h-4 w-4 text-cyan-600 focus:ring-cyan-500 border-gray-300"
+                            />
+                            <Label htmlFor="business-insurance-no" className="text-sm font-normal">
+                              No
+                            </Label>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div>
+                        <Label className="text-base font-medium">Are you legally able to work in the U.S? *</Label>
+                        <div className="mt-2 space-y-2">
+                          <div className="flex items-center space-x-2">
+                            <input
+                              type="radio"
+                              id="legally-able-yes"
+                              name="legallyAbleToWork"
+                              value="yes"
+                              checked={formData.legallyAbleToWork === "yes"}
+                              onChange={(e) => handleInputChange("legallyAbleToWork", e.target.value)}
+                              className="h-4 w-4 text-cyan-600 focus:ring-cyan-500 border-gray-300"
+                            />
+                            <Label htmlFor="legally-able-yes" className="text-sm font-normal">
+                              Yes
+                            </Label>
+                          </div>
+                          <div className="flex items-center space-x-2">
+                            <input
+                              type="radio"
+                              id="legally-able-no"
+                              name="legallyAbleToWork"
+                              value="no"
+                              checked={formData.legallyAbleToWork === "no"}
+                              onChange={(e) => handleInputChange("legallyAbleToWork", e.target.value)}
+                              className="h-4 w-4 text-cyan-600 focus:ring-cyan-500 border-gray-300"
+                            />
+                            <Label htmlFor="legally-able-no" className="text-sm font-normal">
+                              No
+                            </Label>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <Separator />
+
+                  {/* How Did You Hear About Us */}
+                  <div>
+                    <h3 className="text-lg font-semibold text-gray-800 mb-4">How did You Hear About Us</h3>
+
+                    <div>
+                      <Select onValueChange={(value) => handleInputChange("howDidYouHear", value)}>
+                        <SelectTrigger>
+                          <SelectValue placeholder="How did you first hear about us?" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="google-search">Google Search</SelectItem>
+                          <SelectItem value="social-media">Social Media</SelectItem>
+                          <SelectItem value="friend-referral">Friend/Family Referral</SelectItem>
+                          <SelectItem value="online-ad">Online Advertisement</SelectItem>
+                          <SelectItem value="flyer">Flyer/Print Advertisement</SelectItem>
+                          <SelectItem value="indeed">Indeed</SelectItem>
+                          <SelectItem value="craigslist">Craigslist</SelectItem>
+                          <SelectItem value="other">Other</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+
+                  <Separator />
+
+                  {/* Cleaning Assessment */}
+                  <div>
+                    <h3 className="text-lg font-semibold text-gray-800 mb-4">Cleaning Assessment</h3>
+
+                    <div className="space-y-4">
+                      <div className="w-full">
+                        <img
+                          src="/images/messy-kitchen-assessment.jpg" // Ensure this image path is correct or replace with a placeholder
+                          alt="Messy kitchen that needs cleaning"
+                          className="w-full h-auto rounded-lg border border-gray-300"
+                        />
+                      </div>
+
+                      <div>
+                        <Label htmlFor="kitchenCleaningPlan" className="text-base font-medium">
+                          This kitchen hasn't been cleaned in about a month. Please describe in bullet points how you
+                          would clean this room, and where necessary indicate what products you would use. *
+                        </Label>
+                        <Textarea
+                          id="kitchenCleaningPlan"
+                          placeholder="This kitchen hasn't been cleaned in about a month. Please describe in bullet points how you would clean this room, and where necessary indicate what products you would use."
+                          value={formData.kitchenCleaningPlan}
+                          onChange={(e) => handleInputChange("kitchenCleaningPlan", e.target.value)}
+                          rows={6}
+                          className="mt-2"
+                          required
+                        />
+                      </div>
                     </div>
                   </div>
 
