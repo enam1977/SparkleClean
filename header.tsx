@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { useState } from "react"
-import { Menu, X, Phone, Mail, Loader2 } from 'lucide-react'
+import { Menu, X, Phone, Mail, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import ZipCodeModal from "./components/zip-code-modal"
 import { detectUserZipCode, checkServiceArea } from "./lib/location"

@@ -1,14 +1,14 @@
 import Link from "next/link"
-import { MapPin, Phone, Mail, Clock, Settings } from 'lucide-react'
+import { MapPin, Phone, Mail, Clock, Settings } from "lucide-react"
 
 export default function Footer() {
   return (
     <footer className="bg-gray-900 text-white">
       <div className="container mx-auto px-4 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-8">
           {/* Company Info */}
           <div>
-            <h3 className="text-xl font-bold mb-4">SparkleClean </h3>
+            <h3 className="text-xl font-bold mb-4">SparkleClean</h3>
             <p className="text-gray-300 mb-4">
               Professional cleaning services you can trust. We make your space sparkle with attention to detail and
               reliable service.
@@ -21,31 +21,60 @@ export default function Footer() {
 
           {/* Services */}
           <div>
-            <h4 className="text-lg font-semibold mb-4">Our Services</h4>
+            <h4 className="text-lg font-semibold mb-4">Services</h4>
             <ul className="space-y-2 text-gray-300">
               <li>
-                <Link href="/services" className="hover:text-cyan-400 transition-colors">
+                <Link
+                  href="/services#residential"
+                  className="hover:text-cyan-400 transition-colors"
+                  title="Weekly, bi-weekly, or monthly home cleaning"
+                >
                   Residential Cleaning
                 </Link>
               </li>
               <li>
-                <Link href="/services" className="hover:text-cyan-400 transition-colors">
+                <Link
+                  href="/services#deep-cleaning"
+                  className="hover:text-cyan-400 transition-colors"
+                  title="Intensive cleaning for seasonal or special occasions"
+                >
                   Deep Cleaning
                 </Link>
               </li>
               <li>
-                <Link href="/services" className="hover:text-cyan-400 transition-colors">
+                <Link
+                  href="/services#move-in-out"
+                  className="hover:text-cyan-400 transition-colors"
+                  title="Complete cleaning for moving in or out"
+                >
                   Move-in/Move-out
                 </Link>
               </li>
               <li>
-                <Link href="/services" className="hover:text-cyan-400 transition-colors">
+                <Link
+                  href="/services#commercial"
+                  className="hover:text-cyan-400 transition-colors"
+                  title="Professional office and workplace cleaning"
+                >
                   Office Cleaning
                 </Link>
               </li>
               <li>
-                <Link href="/services" className="hover:text-cyan-400 transition-colors">
+                <Link
+                  href="/services#post-construction"
+                  className="hover:text-cyan-400 transition-colors"
+                  title="Cleanup after construction or renovation work"
+                >
                   Post-Construction
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/services#specialized"
+                  className="hover:text-cyan-400 transition-colors"
+                  title="Carpet, upholstery, and window cleaning"
+                >
+                  Specialized Services
                 </Link>
               </li>
             </ul>
@@ -78,6 +107,38 @@ export default function Footer() {
               <li>
                 <Link href="/blog" className="hover:text-cyan-400 transition-colors">
                   Blog
+                </Link>
+              </li>
+              <li>
+                <Link href="/service-details" className="hover:text-cyan-400 transition-colors">
+                  Service Details
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Help & Legal */}
+          <div>
+            <h4 className="text-lg font-semibold mb-4">Help & Legal</h4>
+            <ul className="space-y-2 text-gray-300">
+              <li>
+                <Link href="/faq" className="hover:text-cyan-400 transition-colors">
+                  FAQ
+                </Link>
+              </li>
+              <li>
+                <Link href="/privacy-policy" className="hover:text-cyan-400 transition-colors">
+                  Privacy Policy
+                </Link>
+              </li>
+              <li>
+                <Link href="/terms-and-conditions" className="hover:text-cyan-400 transition-colors">
+                  Terms & Conditions
+                </Link>
+              </li>
+              <li>
+                <Link href="/join-with-us" className="hover:text-cyan-400 transition-colors">
+                  Join with us
                 </Link>
               </li>
             </ul>
