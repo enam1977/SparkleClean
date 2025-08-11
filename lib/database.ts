@@ -1,18 +1,18 @@
 import { createClient } from "@supabase/supabase-js"
-import { v4 as uuidv4 } from 'uuid'
+import { v4 as uuidv4 } from "uuid"
 
 // Environment variables for Supabase
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 
 // Initialize Supabase client
-let supabase: ReturnType<typeof createClient> | null = null;
+let supabase: ReturnType<typeof createClient> | null = null
 if (supabaseUrl && supabaseAnonKey) {
-  supabase = createClient(supabaseUrl, supabaseAnonKey);
+  supabase = createClient(supabaseUrl, supabaseAnonKey)
 }
 
 export function isSupabaseConfigured(): boolean {
-  return !!(supabaseUrl && supabaseAnonKey);
+  return !!(supabaseUrl && supabaseAnonKey)
 }
 
 // Global variable to track if the database has been initialized with default settings
@@ -104,12 +104,12 @@ export interface Quote {
   status: "draft" | "sent" | "accepted" | "rejected"
   valid_until?: string // YYYY-MM-DD
   // New fields for the detailed quote template
-  items?: Array<{ description: string; qty: string; unitPrice: string; lineTotal: string; }>; // Detailed breakdown of services/items
-  authorized_signature?: string; // Name of the person authorizing the quote
-  scope_of_work?: string; // Detailed scope of work
-  customer_id?: string; // Link to a customer in a CRM (if applicable)
-  coupon_code?: string; // Applied coupon code (if any)
-  discount_amount?: number; // Calculated discount amount
+  items?: Array<{ description: string; qty: string; unitPrice: string; lineTotal: string }> // Detailed breakdown of services/items
+  authorized_signature?: string // Name of the person authorizing the quote
+  scope_of_work?: string // Detailed scope of work
+  customer_id?: string // Link to a customer in a CRM (if applicable)
+  coupon_code?: string // Applied coupon code (if any)
+  discount_amount?: number // Calculated discount amount
 }
 
 export interface Invoice {
@@ -136,11 +136,10 @@ export interface Invoice {
   status: "draft" | "sent" | "paid" | "overdue" | "cancelled"
   due_date?: string // YYYY-MM-DD
   service_date?: string // YYYY-MM-DD
-  original_quote_id?: string; // NEW: Link to the original quote
-  final_adjustment_amount?: number; // NEW: Final increase/decrease after job done
-  lump_sum_discount?: number; // NEW: Additional lump sum discount
+  original_quote_id?: string // NEW: Link to the original quote
+  final_adjustment_amount?: number // NEW: Final increase/decrease after job done
+  lump_sum_discount?: number // NEW: Additional lump sum discount
 }
-
 
 export interface PricingSetting {
   id: string
@@ -178,24 +177,24 @@ export function getCityFromZipCode(zipCode: string): string {
 
 export function generateQuoteNumber(): string {
   // Simple UUID for now, in production consider sequential numbers with prefixes
-  return `Q-${uuidv4().substring(0, 8).toUpperCase()}`;
+  return `Q-${uuidv4().substring(0, 8).toUpperCase()}`
 }
 
 export function generateInvoiceNumber(): string {
   // Simple UUID for now, in production consider sequential numbers with prefixes
-  return `INV-${uuidv4().substring(0, 8).toUpperCase()}`;
+  return `INV-${uuidv4().substring(0, 8).toUpperCase()}`
 }
 
 // --- Database Initialization ---
 
 export async function initializeDatabase() {
   if (!supabase) {
-    console.error("Supabase client is not initialized. Check environment variables.");
-    return;
+    console.error("Supabase client is not initialized. Check environment variables.")
+    return
   }
   if (isDbInitialized) {
     // console.log("Database already initialized.");
-    return;
+    return
   }
 
   try {
@@ -206,20 +205,20 @@ export async function initializeDatabase() {
 
     // Check and insert default pricing settings if they don't exist
     const defaultPricingSettings = [
-      { setting_key: "base_rate_per_sqft", setting_value: 0.10 },
-      { setting_key: "bedroom_surcharge", setting_value: 25.00 },
-      { setting_key: "bathroom_surcharge", setting_value: 20.00 },
-      { setting_key: "other_room_surcharge", setting_value: 15.00 },
-      { setting_key: "windows_per_window_rate", setting_value: 7.00 },
-      { setting_key: "spiders_flat_rate", setting_value: 30.00 },
-      { setting_key: "blinds_per_blind_rate", setting_value: 5.00 },
-      { setting_key: "fridge_flat_rate", setting_value: 40.00 },
-      { setting_key: "oven_flat_rate", setting_value: 35.00 },
-      { setting_key: "carpet_per_sqft_rate", setting_value: 0.50 },
-      { setting_key: "floor_per_sqft_rate", setting_value: 0.20 },
+      { setting_key: "base_rate_per_sqft", setting_value: 0.1 },
+      { setting_key: "bedroom_surcharge", setting_value: 25.0 },
+      { setting_key: "bathroom_surcharge", setting_value: 20.0 },
+      { setting_key: "other_room_surcharge", setting_value: 15.0 },
+      { setting_key: "windows_per_window_rate", setting_value: 7.0 },
+      { setting_key: "spiders_flat_rate", setting_value: 30.0 },
+      { setting_key: "blinds_per_blind_rate", setting_value: 5.0 },
+      { setting_key: "fridge_flat_rate", setting_value: 40.0 },
+      { setting_key: "oven_flat_rate", setting_value: 35.0 },
+      { setting_key: "carpet_per_sqft_rate", setting_value: 0.5 },
+      { setting_key: "floor_per_sqft_rate", setting_value: 0.2 },
       { setting_key: "tax_rate", setting_value: 0.0825 }, // Example Texas sales tax
-      { setting_key: "minimum_service_fee", setting_value: 100.00 },
-    ];
+      { setting_key: "minimum_service_fee", setting_value: 100.0 },
+    ]
 
     for (const setting of defaultPricingSettings) {
       const { data, error } = await supabase
@@ -261,45 +260,43 @@ export async function initializeDatabase() {
 
 export async function migrateFromLocalStorage() {
   if (!supabase) {
-    console.error("Supabase client is not initialized.");
-    return;
+    console.error("Supabase client is not initialized.")
+    return
   }
 
   const migrateCollection = async (key: string, supabaseTableName: string) => {
-    const localData = localStorage.getItem(key);
+    const localData = localStorage.getItem(key)
     if (localData) {
       try {
-        const parsedData = JSON.parse(localData);
+        const parsedData = JSON.parse(localData)
         if (Array.isArray(parsedData) && parsedData.length > 0) {
           // Check if data already exists in Supabase to prevent duplicates
-          const { count } = await supabase
-            .from(supabaseTableName)
-            .select('*', { count: 'exact' })
+          const { count } = await supabase.from(supabaseTableName).select("*", { count: "exact" })
 
-          if (count === 0) { // Only insert if table is empty
-            const { error } = await supabase.from(supabaseTableName).insert(parsedData);
-            if (error) throw error;
-            console.log(`Migrated ${parsedData.length} items from ${key} to ${supabaseTableName}`);
-            localStorage.removeItem(key); // Clear local storage after successful migration
+          if (count === 0) {
+            // Only insert if table is empty
+            const { error } = await supabase.from(supabaseTableName).insert(parsedData)
+            if (error) throw error
+            console.log(`Migrated ${parsedData.length} items from ${key} to ${supabaseTableName}`)
+            localStorage.removeItem(key) // Clear local storage after successful migration
           } else {
-            console.log(`Skipping migration for ${supabaseTableName}: data already exists.`);
+            console.log(`Skipping migration for ${supabaseTableName}: data already exists.`)
           }
         }
       } catch (e) {
-        console.error(`Error migrating ${key}:`, e);
+        console.error(`Error migrating ${key}:`, e)
       }
     }
-  };
+  }
 
-  await migrateCollection("cleaners", "cleaners");
-  await migrateCollection("managers", "managers");
-  await migrateCollection("promotions", "promotions");
-  await migrateCollection("bookings", "bookings");
-  await migrateCollection("quotes", "quotes");
-  await migrateCollection("invoices", "invoices"); // Migrate invoices too
+  await migrateCollection("cleaners", "cleaners")
+  await migrateCollection("managers", "managers")
+  await migrateCollection("promotions", "promotions")
+  await migrateCollection("bookings", "bookings")
+  await migrateCollection("quotes", "quotes")
+  await migrateCollection("invoices", "invoices") // Migrate invoices too
   // Note: settings are handled by initializeDatabase to ensure defaults exist
 }
-
 
 // --- CRUD Functions for Cleaners ---
 export async function getCleaners(): Promise<Cleaner[]> {
@@ -313,7 +310,7 @@ export async function getCleaners(): Promise<Cleaner[]> {
 }
 
 export async function createCleaner(cleaner: Omit<Cleaner, "id" | "created_at">): Promise<Cleaner> {
-  if (!supabase) throw new Error("Supabase client not initialized.");
+  if (!supabase) throw new Error("Supabase client not initialized.")
   const { data, error } = await supabase.from("cleaners").insert(cleaner).select().single()
   if (error) {
     console.error("Error creating cleaner:", error)
@@ -322,8 +319,11 @@ export async function createCleaner(cleaner: Omit<Cleaner, "id" | "created_at">)
   return data as Cleaner
 }
 
-export async function updateCleaner(id: string, updates: Partial<Omit<Cleaner, "id" | "created_at">>): Promise<Cleaner> {
-  if (!supabase) throw new Error("Supabase client not initialized.");
+export async function updateCleaner(
+  id: string,
+  updates: Partial<Omit<Cleaner, "id" | "created_at">>,
+): Promise<Cleaner> {
+  if (!supabase) throw new Error("Supabase client not initialized.")
   const { data, error } = await supabase.from("cleaners").update(updates).eq("id", id).select().single()
   if (error) {
     console.error("Error updating cleaner:", error)
@@ -333,7 +333,7 @@ export async function updateCleaner(id: string, updates: Partial<Omit<Cleaner, "
 }
 
 export async function deleteCleaner(id: string): Promise<void> {
-  if (!supabase) throw new Error("Supabase client not initialized.");
+  if (!supabase) throw new Error("Supabase client not initialized.")
   const { error } = await supabase.from("cleaners").delete().eq("id", id)
   if (error) {
     console.error("Error deleting cleaner:", error)
@@ -353,7 +353,7 @@ export async function getManagers(): Promise<Manager[]> {
 }
 
 export async function createManager(manager: Omit<Manager, "id" | "created_at">): Promise<Manager> {
-  if (!supabase) throw new Error("Supabase client not initialized.");
+  if (!supabase) throw new Error("Supabase client not initialized.")
   const { data, error } = await supabase.from("managers").insert(manager).select().single()
   if (error) {
     console.error("Error creating manager:", error)
@@ -362,8 +362,11 @@ export async function createManager(manager: Omit<Manager, "id" | "created_at">)
   return data as Manager
 }
 
-export async function updateManager(id: string, updates: Partial<Omit<Manager, "id" | "created_at">>): Promise<Manager> {
-  if (!supabase) throw new Error("Supabase client not initialized.");
+export async function updateManager(
+  id: string,
+  updates: Partial<Omit<Manager, "id" | "created_at">>,
+): Promise<Manager> {
+  if (!supabase) throw new Error("Supabase client not initialized.")
   const { data, error } = await supabase.from("managers").update(updates).eq("id", id).select().single()
   if (error) {
     console.error("Error updating manager:", error)
@@ -373,7 +376,7 @@ export async function updateManager(id: string, updates: Partial<Omit<Manager, "
 }
 
 export async function deleteManager(id: string): Promise<void> {
-  if (!supabase) throw new Error("Supabase client not initialized.");
+  if (!supabase) throw new Error("Supabase client not initialized.")
   const { error } = await supabase.from("managers").delete().eq("id", id)
   if (error) {
     console.error("Error deleting manager:", error)
@@ -392,9 +395,15 @@ export async function getPromotions(): Promise<Promotion[]> {
   return data as Promotion[]
 }
 
-export async function createPromotion(promotion: Omit<Promotion, "id" | "created_at" | "current_uses">): Promise<Promotion> {
-  if (!supabase) throw new Error("Supabase client not initialized.");
-  const { data, error } = await supabase.from("promotions").insert({ ...promotion, current_uses: 0 }).select().single()
+export async function createPromotion(
+  promotion: Omit<Promotion, "id" | "created_at" | "current_uses">,
+): Promise<Promotion> {
+  if (!supabase) throw new Error("Supabase client not initialized.")
+  const { data, error } = await supabase
+    .from("promotions")
+    .insert({ ...promotion, current_uses: 0 })
+    .select()
+    .single()
   if (error) {
     console.error("Error creating promotion:", error)
     throw error
@@ -402,8 +411,11 @@ export async function createPromotion(promotion: Omit<Promotion, "id" | "created
   return data as Promotion
 }
 
-export async function updatePromotion(id: string, updates: Partial<Omit<Promotion, "id" | "created_at">>): Promise<Promotion> {
-  if (!supabase) throw new Error("Supabase client not initialized.");
+export async function updatePromotion(
+  id: string,
+  updates: Partial<Omit<Promotion, "id" | "created_at">>,
+): Promise<Promotion> {
+  if (!supabase) throw new Error("Supabase client not initialized.")
   const { data, error } = await supabase.from("promotions").update(updates).eq("id", id).select().single()
   if (error) {
     console.error("Error updating promotion:", error)
@@ -413,7 +425,7 @@ export async function updatePromotion(id: string, updates: Partial<Omit<Promotio
 }
 
 export async function deletePromotion(id: string): Promise<void> {
-  if (!supabase) throw new Error("Supabase client not initialized.");
+  if (!supabase) throw new Error("Supabase client not initialized.")
   const { error } = await supabase.from("promotions").delete().eq("id", id)
   if (error) {
     console.error("Error deleting promotion:", error)
@@ -433,7 +445,7 @@ export async function getBookings(): Promise<Booking[]> {
 }
 
 export async function createBooking(booking: Omit<Booking, "id" | "created_at">): Promise<Booking> {
-  if (!supabase) throw new Error("Supabase client not initialized.");
+  if (!supabase) throw new Error("Supabase client not initialized.")
   const { data, error } = await supabase.from("bookings").insert(booking).select().single()
   if (error) {
     console.error("Error creating booking:", error)
@@ -442,8 +454,11 @@ export async function createBooking(booking: Omit<Booking, "id" | "created_at">)
   return data as Booking
 }
 
-export async function updateBooking(id: string, updates: Partial<Omit<Booking, "id" | "created_at">>): Promise<Booking> {
-  if (!supabase) throw new Error("Supabase client not initialized.");
+export async function updateBooking(
+  id: string,
+  updates: Partial<Omit<Booking, "id" | "created_at">>,
+): Promise<Booking> {
+  if (!supabase) throw new Error("Supabase client not initialized.")
   const { data, error } = await supabase.from("bookings").update(updates).eq("id", id).select().single()
   if (error) {
     console.error("Error updating booking:", error)
@@ -453,7 +468,7 @@ export async function updateBooking(id: string, updates: Partial<Omit<Booking, "
 }
 
 export async function deleteBooking(id: string): Promise<void> {
-  if (!supabase) throw new Error("Supabase client not initialized.");
+  if (!supabase) throw new Error("Supabase client not initialized.")
   const { error } = await supabase.from("bookings").delete().eq("id", id)
   if (error) {
     console.error("Error deleting booking:", error)
@@ -465,14 +480,16 @@ export async function deleteBooking(id: string): Promise<void> {
 // Modified getQuotes to potentially take a search term.
 export async function getQuotes(searchTerm?: string): Promise<Quote[]> {
   if (!supabase) return []
-  let query = supabase.from("quotes").select("*").order("created_at", { ascending: false });
+  let query = supabase.from("quotes").select("*").order("created_at", { ascending: false })
 
   if (searchTerm) {
-    const searchLower = searchTerm.toLowerCase();
-    query = query.or(`customer_name.ilike.%${searchLower}%,customer_address.ilike.%${searchLower}%,quote_number.ilike.%${searchLower}%`);
+    const searchLower = searchTerm.toLowerCase()
+    query = query.or(
+      `customer_name.ilike.%${searchLower}%,customer_address.ilike.%${searchLower}%,quote_number.ilike.%${searchLower}%`,
+    )
   }
 
-  const { data, error } = await query;
+  const { data, error } = await query
   if (error) {
     console.error("Error fetching quotes:", error)
     return []
@@ -481,7 +498,7 @@ export async function getQuotes(searchTerm?: string): Promise<Quote[]> {
 }
 
 export async function createQuote(quote: Omit<Quote, "id" | "created_at">): Promise<Quote> {
-  if (!supabase) throw new Error("Supabase client not initialized.");
+  if (!supabase) throw new Error("Supabase client not initialized.")
   const { data, error } = await supabase.from("quotes").insert(quote).select().single()
   if (error) {
     console.error("Error creating quote:", error)
@@ -491,7 +508,7 @@ export async function createQuote(quote: Omit<Quote, "id" | "created_at">): Prom
 }
 
 export async function updateQuote(id: string, updates: Partial<Omit<Quote, "id" | "created_at">>): Promise<Quote> {
-  if (!supabase) throw new Error("Supabase client not initialized.");
+  if (!supabase) throw new Error("Supabase client not initialized.")
   const { data, error } = await supabase.from("quotes").update(updates).eq("id", id).select().single()
   if (error) {
     console.error("Error updating quote:", error)
@@ -501,7 +518,7 @@ export async function updateQuote(id: string, updates: Partial<Omit<Quote, "id" 
 }
 
 export async function deleteQuote(id: string): Promise<void> {
-  if (!supabase) throw new Error("Supabase client not initialized.");
+  if (!supabase) throw new Error("Supabase client not initialized.")
   const { error } = await supabase.from("quotes").delete().eq("id", id)
   if (error) {
     console.error("Error deleting quote:", error)
@@ -521,7 +538,7 @@ export async function getInvoices(): Promise<Invoice[]> {
 }
 
 export async function createInvoice(invoice: Omit<Invoice, "id" | "created_at">): Promise<Invoice> {
-  if (!supabase) throw new Error("Supabase client not initialized.");
+  if (!supabase) throw new Error("Supabase client not initialized.")
   const { data, error } = await supabase.from("invoices").insert(invoice).select().single()
   if (error) {
     console.error("Error creating invoice:", error)
@@ -530,8 +547,11 @@ export async function createInvoice(invoice: Omit<Invoice, "id" | "created_at">)
   return data as Invoice
 }
 
-export async function updateInvoice(id: string, updates: Partial<Omit<Invoice, "id" | "created_at">>): Promise<Invoice> {
-  if (!supabase) throw new Error("Supabase client not initialized.");
+export async function updateInvoice(
+  id: string,
+  updates: Partial<Omit<Invoice, "id" | "created_at">>,
+): Promise<Invoice> {
+  if (!supabase) throw new Error("Supabase client not initialized.")
   const { data, error } = await supabase.from("invoices").update(updates).eq("id", id).select().single()
   if (error) {
     console.error("Error updating invoice:", error)
@@ -541,7 +561,7 @@ export async function updateInvoice(id: string, updates: Partial<Omit<Invoice, "
 }
 
 export async function deleteInvoice(id: string): Promise<void> {
-  if (!supabase) throw new Error("Supabase client not initialized.");
+  if (!supabase) throw new Error("Supabase client not initialized.")
   const { error } = await supabase.from("invoices").delete().eq("id", id)
   if (error) {
     console.error("Error deleting invoice:", error)
@@ -561,8 +581,13 @@ export async function getPricingSettings(): Promise<PricingSetting[]> {
 }
 
 export async function updatePricingSetting(id: string, value: number): Promise<PricingSetting> {
-  if (!supabase) throw new Error("Supabase client not initialized.");
-  const { data, error } = await supabase.from("pricing_settings").update({ setting_value: value }).eq("id", id).select().single()
+  if (!supabase) throw new Error("Supabase client not initialized.")
+  const { data, error } = await supabase
+    .from("pricing_settings")
+    .update({ setting_value: value })
+    .eq("id", id)
+    .select()
+    .single()
   if (error) {
     console.error("Error updating pricing setting:", error)
     throw error
@@ -581,10 +606,17 @@ export async function getNotificationSettings(): Promise<NotificationSettings | 
   return data as NotificationSettings
 }
 
-export async function updateNotificationSettings(updates: Partial<NotificationSettings>): Promise<NotificationSettings> {
-  if (!supabase) throw new Error("Supabase client not initialized.");
+export async function updateNotificationSettings(
+  updates: Partial<NotificationSettings>,
+): Promise<NotificationSettings> {
+  if (!supabase) throw new Error("Supabase client not initialized.")
   // Assuming there's only one row for notification settings, use a fixed ID or always update the first one
-  const { data, error } = await supabase.from("notification_settings").update(updates).eq("id", (await getNotificationSettings())?.id).select().single()
+  const { data, error } = await supabase
+    .from("notification_settings")
+    .update(updates)
+    .eq("id", (await getNotificationSettings())?.id)
+    .select()
+    .single()
   if (error) {
     console.error("Error updating notification settings:", error)
     throw error
@@ -595,18 +627,18 @@ export async function updateNotificationSettings(updates: Partial<NotificationSe
 // --- Pricing Calculation Logic ---
 
 interface CalculatePriceArgs {
-  propertyType: string;
-  squareFootage: number;
-  bedrooms: number;
-  fullBathrooms: number;
-  halfBathrooms: number;
-  otherRooms: number;
-  additionalServices: string[];
-  pricingSettings: PricingSetting[];
-  isTaxFree: boolean;
-  couponCode?: string;
-  manualDiscountType?: "percentage" | "fixed" | "none";
-  manualDiscountValue?: number;
+  propertyType: string
+  squareFootage: number
+  bedrooms: number
+  fullBathrooms: number
+  halfBathrooms: number
+  otherRooms: number
+  additionalServices: string[]
+  pricingSettings: PricingSetting[]
+  isTaxFree: boolean
+  couponCode?: string
+  manualDiscountType?: "percentage" | "fixed" | "none"
+  manualDiscountValue?: number
 }
 
 export async function calculateServicePrice({
@@ -622,124 +654,217 @@ export async function calculateServicePrice({
   couponCode,
   manualDiscountType,
   manualDiscountValue,
-}: CalculatePriceArgs): Promise<{ subtotal: number; taxAmount: number; total: number; discountAmount: number; discountCode?: string }> {
+}: CalculatePriceArgs): Promise<{
+  subtotal: number
+  taxAmount: number
+  total: number
+  discountAmount: number
+  discountCode?: string
+}> {
+  let subtotal = 0
+  let discountAmount = 0
+  let appliedDiscountCode: string | undefined = undefined
 
-  let subtotal = 0;
-  let discountAmount = 0;
-  let appliedDiscountCode: string | undefined = undefined;
-
-  const getSetting = (key: string) => pricingSettings.find(s => s.setting_key === key)?.setting_value || 0;
+  const getSetting = (key: string) => pricingSettings.find((s) => s.setting_key === key)?.setting_value || 0
 
   // Base rate by square footage
-  subtotal += squareFootage * getSetting("base_rate_per_sqft");
+  subtotal += squareFootage * getSetting("base_rate_per_sqft")
 
   // Room surcharges
-  subtotal += bedrooms * getSetting("bedroom_surcharge");
-  subtotal += fullBathrooms * getSetting("bathroom_surcharge");
-  subtotal += halfBathrooms * (getSetting("bathroom_surcharge") / 2); // Half bath is half full bath surcharge
-  subtotal += otherRooms * getSetting("other_room_surcharge");
+  subtotal += bedrooms * getSetting("bedroom_surcharge")
+  subtotal += fullBathrooms * getSetting("bathroom_surcharge")
+  subtotal += halfBathrooms * (getSetting("bathroom_surcharge") / 2) // Half bath is half full bath surcharge
+  subtotal += otherRooms * getSetting("other_room_surcharge")
 
   // Additional services
-  additionalServices.forEach(service => {
+  additionalServices.forEach((service) => {
     switch (service) {
       case "windows":
         // Assuming number of windows needs to be provided or estimated.
         // For simplicity, let's assume a fixed number or average for calculation here.
         // In a real app, this would be dynamic input. Let's use a placeholder.
-        subtotal += 10 * getSetting("windows_per_window_rate"); // Assuming 10 windows
-        break;
+        subtotal += 10 * getSetting("windows_per_window_rate") // Assuming 10 windows
+        break
       case "spiders":
-        subtotal += getSetting("spiders_flat_rate");
-        break;
+        subtotal += getSetting("spiders_flat_rate")
+        break
       case "blinds":
         // Assuming 5 blinds as a placeholder
-        subtotal += 5 * getSetting("blinds_per_blind_rate");
-        break;
+        subtotal += 5 * getSetting("blinds_per_blind_rate")
+        break
       case "fridge":
-        subtotal += getSetting("fridge_flat_rate");
-        break;
+        subtotal += getSetting("fridge_flat_rate")
+        break
       case "oven":
-        subtotal += getSetting("oven_flat_rate");
-        break;
+        subtotal += getSetting("oven_flat_rate")
+        break
       case "carpet":
         // Assuming 200 sqft of carpet as placeholder
-        subtotal += 200 * getSetting("carpet_per_sqft_rate");
-        break;
+        subtotal += 200 * getSetting("carpet_per_sqft_rate")
+        break
       case "floor":
         // Assuming 500 sqft of floor as placeholder
-        subtotal += 500 * getSetting("floor_per_sqft_rate");
-        break;
+        subtotal += 500 * getSetting("floor_per_sqft_rate")
+        break
       default:
-        break;
+        break
     }
-  });
+  })
 
   // Apply minimum service fee
-  subtotal = Math.max(subtotal, getSetting("minimum_service_fee"));
+  subtotal = Math.max(subtotal, getSetting("minimum_service_fee"))
 
   // Apply discounts
   if (manualDiscountType === "percentage" && manualDiscountValue !== undefined) {
-    discountAmount = subtotal * (manualDiscountValue / 100);
-    appliedDiscountCode = 'MANUAL';
+    discountAmount = subtotal * (manualDiscountValue / 100)
+    appliedDiscountCode = "MANUAL"
   } else if (manualDiscountType === "fixed" && manualDiscountValue !== undefined) {
-    discountAmount = manualDiscountValue;
-    appliedDiscountCode = 'MANUAL';
+    discountAmount = manualDiscountValue
+    appliedDiscountCode = "MANUAL"
   } else if (couponCode) {
-    const couponPromo = await validateCoupon(couponCode, subtotal);
+    const couponPromo = await validateCoupon(couponCode, subtotal)
     if (couponPromo && couponPromo.isValid) {
       if (couponPromo.discount_type === "percentage") {
-        discountAmount = subtotal * (couponPromo.discount_value / 100);
+        discountAmount = subtotal * (couponPromo.discount_value / 100)
       } else {
-        discountAmount = couponPromo.discount_value;
+        discountAmount = couponPromo.discount_value
       }
-      appliedDiscountCode = couponCode;
+      appliedDiscountCode = couponCode
     } else {
-      console.log("Invalid or expired coupon:", couponCode);
+      console.log("Invalid or expired coupon:", couponCode)
     }
   }
 
   // Ensure discount doesn't exceed subtotal
-  discountAmount = Math.min(discountAmount, subtotal);
-  subtotal -= discountAmount;
+  discountAmount = Math.min(discountAmount, subtotal)
+  subtotal -= discountAmount
 
   // Calculate tax
-  const taxRate = getSetting("tax_rate");
-  const taxAmount = isTaxFree ? 0 : subtotal * taxRate;
+  const taxRate = getSetting("tax_rate")
+  const taxAmount = isTaxFree ? 0 : subtotal * taxRate
 
-  const total = subtotal + taxAmount;
+  const total = subtotal + taxAmount
 
-  return { subtotal, taxAmount, total, discountAmount, discountCode: appliedDiscountCode };
+  return { subtotal, taxAmount, total, discountAmount, discountCode: appliedDiscountCode }
 }
 
 // --- Coupon Validation (Used by calculateServicePrice) ---
-export async function validateCoupon(code: string, currentSubtotal: number): Promise<{ isValid: boolean; discount_type?: "percentage" | "fixed"; discount_value?: number; } | null> {
-  if (!supabase) return null;
+export async function validateCoupon(
+  code: string,
+  currentSubtotal: number,
+): Promise<{ isValid: boolean; discount_type?: "percentage" | "fixed"; discount_value?: number } | null> {
+  if (!supabase) return null
 
-  const { data, error } = await supabase
-    .from("promotions")
-    .select("*")
-    .eq("code", code)
-    .single();
+  const { data, error } = await supabase.from("promotions").select("*").eq("code", code).single()
 
   if (error || !data) {
-    console.error("Error fetching coupon or coupon not found:", error?.message);
-    return null;
+    console.error("Error fetching coupon or coupon not found:", error?.message)
+    return null
   }
 
-  const promotion = data as Promotion;
-  const now = new Date();
-  const validFromDate = new Date(promotion.valid_from);
-  const validToDate = new Date(promotion.valid_to);
+  const promotion = data as Promotion
+  const now = new Date()
+  const validFromDate = new Date(promotion.valid_from)
+  const validToDate = new Date(promotion.valid_to)
 
   const isValid =
     now >= validFromDate &&
     now <= validToDate &&
     (promotion.current_uses || 0) < promotion.max_uses &&
-    currentSubtotal >= promotion.min_order_amount;
+    currentSubtotal >= promotion.min_order_amount
 
   return {
     isValid,
     discount_type: promotion.discount_type,
     discount_value: promotion.discount_value,
-  };
+  }
+}
+
+// --- Notification and Coupon Validation Functions ---
+export async function sendBookingNotification(booking: Booking): Promise<void> {
+  try {
+    // In a real application, this would send actual notifications
+    // For now, we'll just log the notification
+    console.log("Booking notification sent for:", {
+      bookingId: booking.id,
+      customerName: booking.customer_name,
+      customerEmail: booking.customer_email,
+      serviceDate: booking.service_date,
+      totalAmount: booking.total_amount,
+    })
+
+    // You could integrate with email services like SendGrid, Mailgun, etc.
+    // Example: await sendEmail(booking.customer_email, 'Booking Confirmation', emailTemplate);
+
+    // You could also send SMS notifications
+    // Example: await sendSMS(booking.customer_phone, 'Your cleaning service is confirmed!');
+  } catch (error) {
+    console.error("Error sending booking notification:", error)
+    throw error
+  }
+}
+
+export async function isFirstTimeClient(email: string, phone: string): Promise<boolean> {
+  if (!supabase) return true // Default to first-time if no database connection
+
+  try {
+    // Check if email or phone exists in previous bookings
+    const { data, error } = await supabase
+      .from("bookings")
+      .select("id")
+      .or(`customer_email.eq.${email},customer_phone.eq.${phone}`)
+      .limit(1)
+
+    if (error) {
+      console.error("Error checking first-time client status:", error)
+      return true // Default to first-time on error
+    }
+
+    // If no previous bookings found, they are a first-time client
+    return !data || data.length === 0
+  } catch (error) {
+    console.error("Error in isFirstTimeClient:", error)
+    return true // Default to first-time on error
+  }
+}
+
+export async function validateFirstTimeClientCoupon(
+  couponCode: string,
+  email: string,
+  phone: string,
+  orderAmount: number,
+): Promise<{ valid: boolean; discount: number; message: string }> {
+  // Check if it's the specific first-time client coupon
+  if (couponCode.toUpperCase() !== "25FIRST") {
+    return {
+      valid: false,
+      discount: 0,
+      message: "Invalid coupon code",
+    }
+  }
+
+  // Check minimum order amount ($50)
+  if (orderAmount < 50) {
+    return {
+      valid: false,
+      discount: 0,
+      message: "Minimum order amount of $50 required for this coupon",
+    }
+  }
+
+  // Check if customer is first-time client
+  const isFirstTime = await isFirstTimeClient(email, phone)
+  if (!isFirstTime) {
+    return {
+      valid: false,
+      discount: 0,
+      message: "This coupon is only valid for first-time clients",
+    }
+  }
+
+  return {
+    valid: true,
+    discount: 25,
+    message: "First-time client discount applied!",
+  }
 }

@@ -4,8 +4,8 @@ import Link from "next/link"
 import { useState } from "react"
 import { Menu, X, Phone, Mail, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import ZipCodeModal from "./components/zip-code-modal"
-import { detectUserZipCode, checkServiceArea } from "./lib/location"
+import ZipCodeModal from "@/components/zip-code-modal"
+import { detectUserZipCode, checkServiceArea } from "@/lib/location"
 
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
@@ -65,6 +65,16 @@ export default function Header() {
 
   return (
     <>
+      {/* Promotional Banner */}
+      <div className="bg-gradient-to-r from-green-500 to-emerald-500 text-white py-2 text-center relative">
+        <div className="container mx-auto px-4">
+          <p className="text-sm font-medium">
+            🎉 $25 OFF For First Time Client. Use code{" "}
+            <span className="font-bold bg-white text-green-600 px-2 py-1 rounded">25FIRST</span> at Checkout
+          </p>
+        </div>
+      </div>
+
       <header className="bg-white shadow-lg sticky top-0 z-50">
         {/* Top bar */}
         <div className="bg-gradient-to-r from-cyan-500 to-blue-500 text-white py-2">

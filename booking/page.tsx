@@ -106,7 +106,11 @@ export default function BookingPage() {
       </section>
 
       {/* ZIP Code Modal */}
-      <ZipCodeModal isOpen={showZipModal} onClose={() => setShowZipModal(false)} onSubmit={handleZipCodeSubmit} />
+      <ZipCodeModal
+        isOpen={showZipModal}
+        onClose={() => setShowZipModal(false)}
+        onZipCodeSubmit={handleZipCodeSubmit}
+      />
     </div>
   )
 }

@@ -1,12 +1,14 @@
 "use client"
 
+import type React from "react"
+
 import { useState } from "react"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { MapPin, CheckCircle, XCircle } from 'lucide-react'
-import { checkServiceArea } from "../lib/location"
+import { MapPin, CheckCircle, XCircle } from "lucide-react"
+import { checkServiceArea } from "@/lib/location"
 
 interface ZipCodeModalProps {
   isOpen: boolean
@@ -28,26 +30,24 @@ export default function ZipCodeModal({ isOpen, onClose, onZipCodeSubmit }: ZipCo
     if (!zipCode || zipCode.length !== 5) return
 
     setIsChecking(true)
-    
+
     // Simulate API call delay
-    await new Promise(resolve => setTimeout(resolve, 1000))
-    
+    await new Promise((resolve) => setTimeout(resolve, 1000))
+
     const result = checkServiceArea(zipCode)
     setServiceResult({
       checked: true,
       inServiceArea: result.inServiceArea,
-      areaName: result.areaName
+      areaName: result.areaName,
     })
-    
+
     setIsChecking(false)
 
     if (result.inServiceArea) {
       onZipCodeSubmit(zipCode)
-      setTimeout(() => {
-        onClose()
-        setServiceResult({ checked: false, inServiceArea: false })
-        setZipCode("")
-      }, 2000)
+      onClose()
+      setServiceResult({ checked: false, inServiceArea: false })
+      setZipCode("")
     }
   }
 
@@ -79,7 +79,7 @@ export default function ZipCodeModal({ isOpen, onClose, onZipCodeSubmit }: ZipCo
               placeholder="Enter 5-digit ZIP code"
               value={zipCode}
               onChange={(e) => {
-                const value = e.target.value.replace(/\D/g, '').slice(0, 5)
+                const value = e.target.value.replace(/\D/g, "").slice(0, 5)
                 setZipCode(value)
               }}
               maxLength={5}
@@ -88,21 +88,17 @@ export default function ZipCodeModal({ isOpen, onClose, onZipCodeSubmit }: ZipCo
           </div>
 
           {!serviceResult.checked && (
-            <Button 
-              type="submit" 
-              className="w-full" 
-              disabled={zipCode.length !== 5 || isChecking}
-            >
+            <Button type="submit" className="w-full" disabled={zipCode.length !== 5 || isChecking}>
               {isChecking ? "Checking..." : "Check Service Area"}
             </Button>
           )}
 
           {serviceResult.checked && (
-            <div className={`p-4 rounded-lg border ${
-              serviceResult.inServiceArea 
-                ? 'bg-green-50 border-green-200' 
-                : 'bg-red-50 border-red-200'
-            }`}>
+            <div
+              className={`p-4 rounded-lg border ${
+                serviceResult.inServiceArea ? "bg-green-50 border-green-200" : "bg-red-50 border-red-200"
+              }`}
+            >
               <div className="flex items-center">
                 {serviceResult.inServiceArea ? (
                   <CheckCircle className="h-5 w-5 text-green-600 mr-2" />
@@ -110,21 +106,15 @@ export default function ZipCodeModal({ isOpen, onClose, onZipCodeSubmit }: ZipCo
                   <XCircle className="h-5 w-5 text-red-600 mr-2" />
                 )}
                 <div>
-                  <p className={`font-medium ${
-                    serviceResult.inServiceArea ? 'text-green-800' : 'text-red-800'
-                  }`}>
-                    {serviceResult.inServiceArea 
-                      ? `Great! We service ${serviceResult.areaName}` 
-                      : "Sorry, we don't service this area yet"
-                    }
+                  <p className={`font-medium ${serviceResult.inServiceArea ? "text-green-800" : "text-red-800"}`}>
+                    {serviceResult.inServiceArea
+                      ? `Great! We service ${serviceResult.areaName}`
+                      : "Sorry, we don't service this area yet"}
                   </p>
-                  <p className={`text-sm ${
-                    serviceResult.inServiceArea ? 'text-green-600' : 'text-red-600'
-                  }`}>
-                    {serviceResult.inServiceArea 
-                      ? "Redirecting you to booking..." 
-                      : "We're expanding soon! Contact us for updates."
-                    }
+                  <p className={`text-sm ${serviceResult.inServiceArea ? "text-green-600" : "text-red-600"}`}>
+                    {serviceResult.inServiceArea
+                      ? "Redirecting you to booking..."
+                      : "We're expanding soon! Contact us for updates."}
                   </p>
                 </div>
               </div>
@@ -133,20 +123,15 @@ export default function ZipCodeModal({ isOpen, onClose, onZipCodeSubmit }: ZipCo
 
           {serviceResult.checked && !serviceResult.inServiceArea && (
             <div className="space-y-2">
-              <Button 
-                type="button" 
-                variant="outline" 
-                className="w-full"
-                onClick={() => window.open('tel:+12819259873')}
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full bg-transparent"
+                onClick={() => window.open("tel:+12819259873")}
               >
                 Call Us: (281) 925-9873
               </Button>
-              <Button 
-                type="button" 
-                variant="outline" 
-                className="w-full"
-                onClick={handleClose}
-              >
+              <Button type="button" variant="outline" className="w-full bg-transparent" onClick={handleClose}>
                 Close
               </Button>
             </div>

@@ -11,7 +11,12 @@ import { Separator } from "@/components/ui/separator"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { ArrowLeft, Minus, Plus, Tag, CheckCircle, Phone, Mail } from "lucide-react"
 import { toast } from "sonner"
-import { createBooking, sendBookingNotification, getPricingSettings, validateCoupon } from "@/lib/database"
+import {
+  createBooking,
+  sendBookingNotification,
+  getPricingSettings,
+  validateFirstTimeClientCoupon,
+} from "@/lib/database"
 import type { PricingSetting } from "@/lib/supabase"
 import PaymentModal from "@/components/payment-modal"
 import PaymentSuccessModal from "@/components/payment-success-modal"
@@ -252,9 +257,19 @@ export default function BookingForm({ propertyType, category, zipCode, onBack }:
       return
     }
 
+    if (!bookingData.customerEmail || !bookingData.customerPhone) {
+      toast.error("Please enter your email and phone number first to validate the coupon")
+      return
+    }
+
     setCouponValidating(true)
     try {
-      const result = await validateCoupon(bookingData.couponCode, bookingData.totalPrice + bookingData.discount)
+      const result = await validateFirstTimeClientCoupon(
+        bookingData.couponCode,
+        bookingData.customerEmail,
+        bookingData.customerPhone,
+        bookingData.totalPrice + bookingData.discount,
+      )
 
       if (result.valid && result.discount) {
         setBookingData((prev) => ({ ...prev, discount: result.discount! }))

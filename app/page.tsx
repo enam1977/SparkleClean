@@ -1,13 +1,12 @@
 "use client"
 
 import Link from "next/link"
-import { ArrowRight, Calendar, MessageSquare, Clock, Star, CheckCircle, Users, Award, Shield } from 'lucide-react'
+import { ArrowRight, Calendar, MessageSquare, Clock, Star, CheckCircle, Users, Award, Shield } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import ServiceCard from "../components/service-card"
-import ChatbotButton from "../components/chatbot-button"
+import ServiceCard from "@/components/service-card"
+import ZipCodeModal from "@/components/zip-code-modal"
 import { useState } from "react"
-import ZipCodeModal from "../components/zip-code-modal"
 
 export default function Home() {
   const [isZipModalOpen, setIsZipModalOpen] = useState(false)
@@ -227,19 +226,19 @@ export default function Home() {
               title="Deep Cleaning"
               description="Thorough cleaning of every nook and cranny for a truly fresh space."
               icon="Sparkles"
-              imageUrl="https://images.unsplash.com/photo-1584820927498-cfe5211fd8bf?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1374&q=80"
+              imageUrl="https://images.unsplash.com/photo-1584820927498-cfe5211fd8bf?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fA%3D%3D&auto=format&fit=crop&w=1374&q=80"
             />
             <ServiceCard
               title="Move In/Out Cleaning"
               description="Start fresh in your new home or leave your old one spotless."
               icon="Truck"
-              imageUrl="https://images.unsplash.com/photo-1600566752355-35792bedcfea?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1374&q=80"
+              imageUrl="https://images.unsplash.com/photo-1600566752355-35792bedcfea?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fA%3D%3D&auto=format&fit=crop&w=1374&q=80"
             />
             <ServiceCard
               title="Post-Construction"
               description="Clean up after renovations or new construction projects."
               icon="Hammer"
-              imageUrl="https://images.unsplash.com/photo-1503387762-592deb58ef4e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fA%3D%3D&auto=format&fit=crop&w=1631&q=80"
+              imageUrl="https://images.unsplash.com/photo-1503387762592-326f5e854473?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fA%3D%3D&auto=format&fit=crop&w=1631&q=80"
             />
             <ServiceCard
               title="Specialized Services"
@@ -415,15 +414,12 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Chatbot Button */}
-      <ChatbotButton />
-
       {/* Zip Code Modal */}
       {isZipModalOpen && (
         <ZipCodeModal
           isOpen={isZipModalOpen}
           onClose={() => setIsZipModalOpen(false)}
-          onSubmit={(zipCode) => {
+          onZipCodeSubmit={(zipCode) => {
             if (typeof window !== "undefined") {
               localStorage.setItem("userZipCode", zipCode)
               window.location.href = `/booking?zip=${zipCode}`

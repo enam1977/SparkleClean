@@ -156,7 +156,8 @@ export async function initializeDatabase(): Promise<{ success: boolean; error?: 
   if (!isSupabaseConfigured()) {
     return {
       success: false,
-      error: "Supabase environment variables not configured. Please add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to your Vercel environment variables.",
+      error:
+        "Supabase environment variables not configured. Please add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to your Vercel environment variables.",
     }
   }
 
@@ -169,7 +170,16 @@ export async function initializeDatabase(): Promise<{ success: boolean; error?: 
 
   try {
     // Test database connection by trying to select from each table
-    const tables = ["cleaners", "managers", "promotions", "bookings", "pricing_settings", "notification_settings", "quotes", "invoices"]
+    const tables = [
+      "cleaners",
+      "managers",
+      "promotions",
+      "bookings",
+      "pricing_settings",
+      "notification_settings",
+      "quotes",
+      "invoices",
+    ]
 
     for (const table of tables) {
       console.log(`Testing table: ${table}`)
@@ -416,7 +426,9 @@ export async function getPromotions(): Promise<Promotion[]> {
   }
 }
 
-export async function createPromotion(promotion: Omit<Promotion, "id" | "created_at" | "updated_at" | "current_uses">): Promise<Promotion> {
+export async function createPromotion(
+  promotion: Omit<Promotion, "id" | "created_at" | "updated_at" | "current_uses">,
+): Promise<Promotion> {
   if (!isSupabaseConfigured() || !supabase) {
     throw new Error("Database not configured")
   }
@@ -627,7 +639,9 @@ export async function getNotificationSettings(): Promise<NotificationSettings> {
   }
 }
 
-export async function updateNotificationSettings(updates: Partial<NotificationSettings>): Promise<NotificationSettings> {
+export async function updateNotificationSettings(
+  updates: Partial<NotificationSettings>,
+): Promise<NotificationSettings> {
   if (!isSupabaseConfigured() || !supabase) {
     throw new Error("Database not configured")
   }
@@ -801,8 +815,8 @@ export async function deleteInvoice(id: string): Promise<void> {
 export function generateQuoteNumber(): string {
   const date = new Date()
   const year = date.getFullYear()
-  const month = String(date.getMonth() + 1).padStart(2, '0')
-  const day = String(date.getDate()).padStart(2, '0')
+  const month = String(date.getMonth() + 1).padStart(2, "0")
+  const day = String(date.getDate()).padStart(2, "0")
   const time = String(date.getTime()).slice(-4)
   return `QT-${year}${month}${day}-${time}`
 }
@@ -810,8 +824,8 @@ export function generateQuoteNumber(): string {
 export function generateInvoiceNumber(): string {
   const date = new Date()
   const year = date.getFullYear()
-  const month = String(date.getMonth() + 1).padStart(2, '0')
-  const day = String(date.getDate()).padStart(2, '0')
+  const month = String(date.getMonth() + 1).padStart(2, "0")
+  const day = String(date.getDate()).padStart(2, "0")
   const time = String(date.getTime()).slice(-4)
   return `INV-${year}${month}${day}-${time}`
 }
@@ -827,7 +841,17 @@ export function calculateServicePrice(params: {
   pricingSettings: PricingSetting[]
   isTaxFree?: boolean
 }): { subtotal: number; taxAmount: number; total: number } {
-  const { propertyType, squareFootage, bedrooms, fullBathrooms, halfBathrooms, otherRooms, additionalServices, pricingSettings, isTaxFree = false } = params
+  const {
+    propertyType,
+    squareFootage,
+    bedrooms,
+    fullBathrooms,
+    halfBathrooms,
+    otherRooms,
+    additionalServices,
+    pricingSettings,
+    isTaxFree = false,
+  } = params
 
   const getPricingValue = (settingType: string, settingKey: string): number => {
     const setting = pricingSettings.find((s) => s.setting_type === settingType && s.setting_key === settingKey)
@@ -836,24 +860,24 @@ export function calculateServicePrice(params: {
 
   let basePrice = 0
   switch (propertyType) {
-    case 'single':
+    case "single":
       basePrice = getPricingValue("residential_base", "single_family") || 118
       break
-    case 'townhouse':
+    case "townhouse":
       basePrice = getPricingValue("residential_base", "townhouse") || 102
       break
-    case 'apartment':
+    case "apartment":
       basePrice = getPricingValue("residential_base", "apartment") || 94
       break
-    case 'condo':
+    case "condo":
       basePrice = getPricingValue("residential_base", "condo") || 98
       break
-    case 'office':
-    case 'retail':
-    case 'warehouse':
-    case 'mosque':
-    case 'school':
-    case 'church':
+    case "office":
+    case "retail":
+    case "warehouse":
+    case "mosque":
+    case "school":
+    case "church":
       basePrice = 150
       break
     default:
@@ -865,7 +889,7 @@ export function calculateServicePrice(params: {
 
   let roomsPrice = 12 + 18 + 8
 
-  if (['office', 'retail', 'warehouse', 'mosque', 'school', 'church'].includes(propertyType)) {
+  if (["office", "retail", "warehouse", "mosque", "school", "church"].includes(propertyType)) {
     roomsPrice = 0
   } else {
     roomsPrice += bedrooms * (getPricingValue("room_pricing", "bedroom") || 8)
@@ -875,13 +899,13 @@ export function calculateServicePrice(params: {
   }
 
   const servicesPricing = {
-    'windows': getPricingValue("additional_services", "windows") || 30,
-    'spiders': 12,
-    'blinds': 24,
-    'fridge': getPricingValue("additional_services", "fridge") || 20,
-    'oven': getPricingValue("additional_services", "oven") || 26,
-    'carpet': getPricingValue("additional_services", "carpet") || 39,
-    'floor': 32,
+    windows: getPricingValue("additional_services", "windows") || 30,
+    spiders: 12,
+    blinds: 24,
+    fridge: getPricingValue("additional_services", "fridge") || 20,
+    oven: getPricingValue("additional_services", "oven") || 26,
+    carpet: getPricingValue("additional_services", "carpet") || 39,
+    floor: 32,
   }
 
   const additionalServicesPrice = additionalServices.reduce((total, service) => {
@@ -1002,6 +1026,77 @@ export async function validateCoupon(
   } catch (error) {
     console.error("Error validating coupon:", error)
     return { valid: false, error: "Failed to validate coupon" }
+  }
+}
+
+export async function isFirstTimeClient(email: string, phone: string): Promise<boolean> {
+  if (!isSupabaseConfigured() || !supabase) {
+    // For demo purposes without database, always return true
+    return true
+  }
+
+  try {
+    const { data, error } = await supabase
+      .from("bookings")
+      .select("id")
+      .or(`customer_email.eq.${email},customer_phone.eq.${phone}`)
+      .limit(1)
+
+    if (error) {
+      console.error("Error checking first-time client:", error)
+      return true // Default to allowing the discount if there's an error
+    }
+
+    // If no bookings found, this is a first-time client
+    return !data || data.length === 0
+  } catch (error) {
+    console.error("Error checking first-time client:", error)
+    return true // Default to allowing the discount if there's an error
+  }
+}
+
+export async function validateFirstTimeClientCoupon(
+  code: string,
+  email: string,
+  phone: string,
+  orderAmount: number,
+): Promise<{
+  valid: boolean
+  discount?: number
+  error?: string
+}> {
+  // Check if the code is the first-time client code
+  if (code.toUpperCase() !== "25FIRST") {
+    // If not the first-time code, use regular coupon validation
+    const regularCoupon = await validateCoupon(code, orderAmount)
+    return {
+      valid: regularCoupon.valid,
+      discount: regularCoupon.discount,
+      error: regularCoupon.error,
+    }
+  }
+
+  // For 25FIRST code, check if this is a first-time client
+  const isFirstTime = await isFirstTimeClient(email, phone)
+
+  if (!isFirstTime) {
+    return {
+      valid: false,
+      error: "This coupon is only valid for first-time clients",
+    }
+  }
+
+  // Minimum order amount for first-time discount
+  if (orderAmount < 50) {
+    return {
+      valid: false,
+      error: "Minimum order amount is $50 for this discount",
+    }
+  }
+
+  return {
+    valid: true,
+    discount: 25,
   }
 }
 
